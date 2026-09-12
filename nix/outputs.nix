@@ -94,7 +94,7 @@ WRAP
       name = "tree-sitter-${name}-parser-gen";
       inherit version;
       src = grammarSrc;
-      nativeBuildInputs = [pkgs.nodejs pkgs.tree-sitter];
+      nativeBuildInputs = [pkgs.nodejs tsUpstream];
 
       buildPhase = ''
       runHook preBuild
@@ -152,7 +152,7 @@ WRAP
       name = "tree-sitter-${name}-parser-wasm";
       inherit version;
       src = parserSrc;
-      nativeBuildInputs = [pkgs.tree-sitter wasiSdk];
+      nativeBuildInputs = [tsUpstream wasiSdk];
       env.TREE_SITTER_WASI_SDK_PATH = "${wasiSdk}";
 
       buildPhase = ''
@@ -190,9 +190,6 @@ WRAP
   dialect-haskell = dialect { name = "haskell"; dir = "."; };
   dialect-hsc = dialect { name = "hsc"; dir = "hsc"; };
 
-  tree-sitter-haskell = dialect-haskell.package;
-  tree-sitter-hsc = dialect-hsc.package;
-
   rustSrc = filter {
     root = ../.;
     include = [
@@ -215,7 +212,7 @@ WRAP
 
     cargoLock.lockFile = ../Cargo.lock;
 
-    nativeBuildInputs = [pkgs.nodejs pkgs.tree-sitter];
+    nativeBuildInputs = [pkgs.nodejs tsUpstream];
   };
 
   bitmap-test = pkgs.stdenv.mkDerivation {
@@ -512,7 +509,6 @@ in {
     bitmap-test
     shell
     gen-bitmaps
-    tree-sitter-haskell
     bench
     bench-libs
     bench-history
@@ -529,4 +525,7 @@ in {
     gen-parsers
     release-tarball
     ;
+
+    tree-sitter-haskell = dialect-haskell.package;
+    tree-sitter-hsc = dialect-hsc.package;
 }

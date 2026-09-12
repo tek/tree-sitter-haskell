@@ -4,7 +4,7 @@
       name: (variable [0, 0] - [0, 1])
       match: (match [0, 2] - [5, 14]
         expression: (let_in [0, 4] - [5, 14]
-          binds: (local_binds [0, 7] - [3, 18]
+          binds: (local_binds [0, 8] - [3, 18]
             decl: (bind [0, 8] - [3, 18]
               name: (variable [0, 8] - [0, 9])
               match: (match [0, 10] - [3, 18]
@@ -20,5 +20,6 @@
                           (apply [3, 12] - [3, 18]
                             function: (variable [3, 12] - [3, 16])
                             argument: (variable [3, 17] - [3, 18]))))))))))
-          (comment [4, 10] - [4, 14])
+          (comment [4, 10] - [4, 14]
+            content: (content [4, 13] - [4, 14]))
           expression: (variable [5, 13] - [5, 14]))))))

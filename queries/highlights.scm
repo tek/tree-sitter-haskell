@@ -80,7 +80,6 @@
   "."
   ".."
   "="
-  "|"
   "::"
   "=>"
   "->"
@@ -89,6 +88,10 @@
   "`"
   "@"
 ] @operator
+
+; The Haddock herald is a child of `haddock` and must not be highlighted as an operator.
+("|" @operator
+  (#not-has-parent? @operator haddock))
 
 (wildcard) @character.special
 

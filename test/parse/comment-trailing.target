@@ -1,0 +1,23 @@
+(haskell [0, 0] - [4, 0]
+  declarations: (declarations [0, 0] - [4, 0]
+    (bind [0, 0] - [0, 5]
+      name: (variable [0, 0] - [0, 1])
+      match: (match [0, 2] - [0, 5]
+        expression: (literal [0, 4] - [0, 5]
+          (integer [0, 4] - [0, 5]))))
+    (comment [0, 8] - [0, 12]
+      content: (content [0, 11] - [0, 12]))
+    (bind [1, 0] - [1, 5]
+      name: (variable [1, 0] - [1, 1])
+      match: (match [1, 2] - [1, 5]
+        expression: (literal [1, 4] - [1, 5]
+          (integer [1, 4] - [1, 5]))))
+    (comment [1, 6] - [1, 13]
+      content: (content [1, 9] - [1, 11]))
+    (haddock [2, 0] - [2, 8]
+      content: (content [2, 5] - [2, 8]))
+    (bind [3, 0] - [3, 5]
+      name: (variable [3, 0] - [3, 1])
+      match: (match [3, 2] - [3, 5]
+        expression: (literal [3, 4] - [3, 5]
+          (integer [3, 4] - [3, 5]))))))
