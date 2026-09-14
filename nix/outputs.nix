@@ -6,6 +6,46 @@
 
   tsUpstream = tree-sitter.packages.${pkgs.system}.default;
 
+  # `tree-sitter build --wasm` expects a wasi-sdk-style directory with plain
+  # tool names (`bin/clang`, ...) and hardcodes the `wasm32-unknown-wasi`
+  # target triple. nixpkgs' wasi32 cross cc-wrapper only provides
+  # triple-prefixed names for the newer `wasm32-unknown-wasip1` target, and
+  # refuses to compile for a different target through the wrapper. We symlink
+  # the plain tool names into the expected layout, and additionally wrap
+  # `clang`/`clang++` to rewrite the target triple so the wrapper accepts it. The wrappers also put the directory on
+  # PATH for the real clang, which looks up `wasm-ld` there; it is deliberately not on the global PATH, where its
+  # `cc`/`c++` would shadow the native compilers (e.g. in node-gyp).
+  wasiSdk = pkgs.runCommand "wasi-sdk" {} ''
+    mkdir -p $out/bin
+    cc=${pkgs.pkgsCross.wasi32.stdenv.cc}
+    for f in "$cc"/bin/wasm32-unknown-wasip1-*; do
+      ln -s "$f" "$out/bin/$(basename "$f" | sed 's/^wasm32-unknown-wasip1-//')"
+    done
+    # clang invokes the linker under the bare name "wasm-ld", which isn't
+    # among the cc-wrapper's own triple-prefixed names (its "ld.lld" alias
+    # dispatches to the generic ELF lld personality by basename). Use the
+    # real wasm-ld binary from the unwrapped bintools package instead.
+    ln -s "${pkgs.pkgsCross.wasi32.stdenv.cc.bintools.bintools}/bin/wasm32-unknown-wasip1-wasm-ld" "$out/bin/wasm-ld"
+
+    for tool in clang clang++; do
+      rm -f "$out/bin/$tool"
+      ln -s "$cc/bin/wasm32-unknown-wasip1-$tool" "$out/bin/$tool.real"
+      cat > "$out/bin/$tool" <<WRAP
+#!${pkgs.bash}/bin/bash
+dir=\$(dirname "\$0")
+name=\$(basename "\$0")
+export PATH="\$dir:\$PATH"
+for a in "\$@"; do
+  shift
+  a=\$(printf '%s' "\$a" | sed -E 's/wasm32-(unknown-)?wasi(p1)?\$/wasm32-unknown-wasip1/')
+  set -- "\$@" "\$a"
+done
+exec "\$dir/\$name.real" "\$@"
+WRAP
+      chmod +x "$out/bin/$tool"
+    done
+  '';
+
   console = ''
   message_part() {
     echo -en "\e[35m>>>\e[m $*"
@@ -17,6 +57,9 @@
 
   scriptErr = name: text: util.hixScript name { path = [tsUpstream]; } ''
   #!${pkgs.runtimeShell}
+  export TREE_SITTER_LIBDIR="$PWD/.lib"
+  mkdir -p "$TREE_SITTER_LIBDIR"
+  export EM_CACHE="''${TREE_SITTER_LIBDIR}/.emscriptencache"
   ${text}
   '';
 
@@ -104,8 +147,8 @@
       name = "tree-sitter-${name}-parser-wasm";
       inherit version;
       src = parserSrc;
-      nativeBuildInputs = [pkgs.tree-sitter pkgs.pkgsCross.wasi32.stdenv.cc];
-      env.TREE_SITTER_WASI_SDK_PATH = "${pkgs.pkgsCross.wasi32.stdenv.cc}";
+      nativeBuildInputs = [pkgs.tree-sitter wasiSdk];
+      env.TREE_SITTER_WASI_SDK_PATH = "${wasiSdk}";
 
       buildPhase = ''
       runHook preBuild
@@ -196,6 +239,7 @@
   export TREE_SITTER_LIBDIR="$PWD/.lib"
   mkdir -p "$TREE_SITTER_LIBDIR"
   export EM_CACHE="''${TREE_SITTER_LIBDIR}/.emscriptencache"
+  export TREE_SITTER_WASI_SDK_PATH="${wasiSdk}"
   '';
 
   initConfig = ''
@@ -209,6 +253,7 @@
     name = "tree-sitter-haskell";
     packages = [
       tsUpstream
+      wasiSdk
       pkgs.nodejs
       pkgs.emscripten
       pkgs.python3
@@ -424,7 +469,7 @@
   '';
 
   tests-gen = script "tree-sitter-haskell-tests-gen" ''
-  tree-sitter generate --build
+  tree-sitter generate
   ${tests}
   '';
 
