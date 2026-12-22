@@ -118,10 +118,14 @@ WRAP
       ];
     };
 
-    parserSrc = pkgs.symlinkJoin {
-      name = "tree-sitter-${name}-parser-source";
-      paths = [sharedParserSrc parserGen libSrc];
-    };
+    # The dialect lives in `${dir}`, below the shared files. Dialect scanners may include the shared scanner through a
+    # relative path, so the layout mirrors the repository instead of merging the dialect into the shared `src`.
+    parserSrc = pkgs.runCommand "tree-sitter-${name}-parser-source" {} ''
+    mkdir -p $out/${dir}
+    cp -r --no-preserve=mode ${sharedParserSrc}/. $out/
+    cp -r --no-preserve=mode ${libSrc}/. $out/${dir}/
+    cp --no-preserve=mode ${parserGen}/src/* $out/${dir}/src/
+    '';
 
     parserLib = pkgs.stdenv.mkDerivation {
       name = "tree-sitter-${name}-parser-lib";
@@ -131,6 +135,7 @@ WRAP
 
       buildPhase = ''
       runHook preBuild
+      cd ${dir}
       $CC -fPIC -shared -Isrc -O2 -o ${name}.so src/parser.c src/scanner.c
       runHook postBuild
       '';
@@ -152,6 +157,7 @@ WRAP
 
       buildPhase = ''
       runHook preBuild
+      cd ${dir}
       tree-sitter build --wasm
       runHook postBuild
       '';
