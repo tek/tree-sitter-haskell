@@ -1,0 +1,70 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag to create for the release, must match the package version (e.g. 1.0.0)
+        required: true
+        type: string
+
+jobs:
+  test:
+    name: Full tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: DeterminateSystems/nix-installer-action@main
+
+      - name: Enable cachix
+        uses: cachix/cachix-action@v17
+        with:
+          name: tek
+
+      - name: Init config
+        run: |
+          mkdir -p /home/runner/.config/tree-sitter
+          printf '{"parser-directories":["%q"]}' "${GITHUB_WORKSPACE%/*}" > "/home/runner/.config/tree-sitter/config.json"
+
+      - name: Run tests
+        run: nix -L run .#ci
+
+  release:
+    name: Create release
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: DeterminateSystems/nix-installer-action@main
+
+      - name: Enable cachix
+        uses: cachix/cachix-action@v17
+        with:
+          name: tek
+
+      - name: Check that the tag matches the package versions
+        run: |
+          version="$TAG"
+          test "$(jq -r .version package.json)" = "$version" || { echo "package.json does not match $TAG"; exit 1; }
+          for file in Cargo.toml pyproject.toml; do
+            grep -q "^version = \"$version\"" "$file" || { echo "$file does not match $TAG"; exit 1; }
+          done
+        env:
+          TAG: ${{ inputs.tag }}
+
+      - name: Build assets
+        run: |
+          mkdir assets
+          nix -L build .#release-tarball -o result-tarball
+          nix -L build .#parser-wasm -o result-wasm
+          nix -L build .#parser-hsc-wasm -o result-hsc-wasm
+          cp result-tarball/*.tar.gz result-wasm/*.wasm result-hsc-wasm/*.wasm assets/
+
+      - name: Create release
+        run: gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --generate-notes assets/*
+        env:
+          TAG: ${{ inputs.tag }}

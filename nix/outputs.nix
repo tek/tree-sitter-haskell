@@ -474,6 +474,32 @@ WRAP
   cp ${dialect-hsc.parserGen}/src/* hsc/src/
   '';
 
+  releaseSrc = filter {
+    root = ../.;
+    exclude = [
+      ".github"
+      "nix"
+      "test"
+      "tools"
+      ".gitignore"
+      "flake.nix"
+      "flake.lock"
+      "cabal.project"
+    ];
+  };
+
+  # Tracked sources without development-only files, overlaid with the generated parsers of both dialects.
+  release-tarball = let
+    name = "tree-sitter-haskell-${version}";
+  in pkgs.runCommand "${name}-tarball" {} ''
+  mkdir ${name}
+  cp -r --no-preserve=mode ${releaseSrc}/. ${name}/
+  cp ${dialect-haskell.parserGen}/src/* ${name}/src/
+  cp ${dialect-hsc.parserGen}/src/* ${name}/hsc/src/
+  mkdir -p $out
+  tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner -czf $out/${name}.tar.gz ${name}
+  '';
+
   tests-gen = script "tree-sitter-haskell-tests-gen" ''
   tree-sitter generate
   ${tests}
@@ -501,5 +527,6 @@ in {
     report-size
     report-quick
     gen-parsers
+    release-tarball
     ;
 }
