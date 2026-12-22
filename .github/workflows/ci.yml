@@ -16,6 +16,11 @@ jobs:
       - uses: actions/checkout@v7
       - uses: DeterminateSystems/nix-installer-action@main
 
+      - name: Enable cachix
+        uses: cachix/cachix-action@v17
+        with:
+          name: tek
+
       - name: Init config
         run: |
           mkdir -p /home/runner/.config/tree-sitter
