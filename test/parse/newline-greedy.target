@@ -4,7 +4,7 @@
       name: (variable [0, 0] - [0, 1])
       match: (match [0, 2] - [0, 5]
         expression: (variable [0, 4] - [0, 5]))
-      binds: (local_binds [1, 7] - [1, 13]
+      binds: (local_binds [1, 8] - [1, 13]
         decl: (bind [1, 8] - [1, 13]
           name: (variable [1, 8] - [1, 9])
           match: (match [1, 10] - [1, 13]

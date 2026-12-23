@@ -64,7 +64,7 @@
     in {
       packages = {
         default = lib.mkForce outputs.tree-sitter-haskell;
-        inherit (outputs) bitmap-test tree-sitter-haskell rust release-tarball;
+        inherit (outputs) bitmap-test tree-sitter-haskell tree-sitter-hsc rust release-tarball;
 
         parser-gen = hs.parserGen;
         parser-src = hs.parserSrc;

@@ -12435,7 +12435,7 @@
     "label": {
       "type": "TOKEN",
       "content": {
-        "type": "SEQ",
+        "type": "CHOICE",
         "members": [
           {
             "type": "SEQ",
@@ -12454,12 +12454,37 @@
             ]
           },
           {
-            "type": "PATTERN",
-            "value": "[_\\p{Ll}\\p{Lo}]"
-          },
-          {
-            "type": "PATTERN",
-            "value": "[\\pL\\p{Mn}\\pN_']*"
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "STRING",
+                "value": "#\""
+              },
+              {
+                "type": "REPEAT",
+                "content": {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "PATTERN",
+                      "value": "[^\\\\\"\\n]"
+                    },
+                    {
+                      "type": "PATTERN",
+                      "value": "\\\\(\\^)?."
+                    },
+                    {
+                      "type": "PATTERN",
+                      "value": "\\\\\\n\\s*\\\\"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "STRING",
+                "value": "\""
+              }
+            ]
           }
         ]
       }
@@ -12881,6 +12906,212 @@
           "value": "|"
         }
       ]
+    },
+    "comment": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_cond_comment"
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_comment_block"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_comment_inline"
+            }
+          ]
+        }
+      ]
+    },
+    "haddock": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_cond_comment"
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_comment_block_haddock"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_comment_inline_haddock"
+            }
+          ]
+        }
+      ]
+    },
+    "_comment_block_haddock": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_comment_start_block"
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_phantom_haddock_herald"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_haddock_herald"
+        },
+        {
+          "type": "FIELD",
+          "name": "content",
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_comment_content"
+            },
+            "named": true,
+            "value": "content"
+          }
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_comment_end_block"
+        }
+      ]
+    },
+    "_comment_block": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_comment_start_block"
+        },
+        {
+          "type": "FIELD",
+          "name": "content",
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_comment_content"
+            },
+            "named": true,
+            "value": "content"
+          }
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_comment_end_block"
+        }
+      ]
+    },
+    "_comment_start_block": {
+      "type": "STRING",
+      "value": "{-"
+    },
+    "_comment_end_block": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "-}"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_comment_end_eof"
+        }
+      ]
+    },
+    "_comment_inline_haddock": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_comment_start_inline"
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_phantom_haddock_herald"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_haddock_herald"
+        },
+        {
+          "type": "FIELD",
+          "name": "content",
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_comment_content"
+            },
+            "named": true,
+            "value": "content"
+          }
+        }
+      ]
+    },
+    "_comment_inline": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "_comment_start_inline"
+        },
+        {
+          "type": "FIELD",
+          "name": "content",
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_comment_content"
+            },
+            "named": true,
+            "value": "content"
+          }
+        }
+      ]
+    },
+    "_haddock_herald": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "|"
+        },
+        {
+          "type": "STRING",
+          "value": "^"
+        }
+      ]
+    },
+    "_comment_start_inline": {
+      "type": "PATTERN",
+      "value": "--+"
     }
   },
   "extras": [
@@ -13171,11 +13402,19 @@
     },
     {
       "type": "SYMBOL",
-      "name": "comment"
+      "name": "_phantom_haddock_herald"
     },
     {
       "type": "SYMBOL",
-      "name": "haddock"
+      "name": "_cond_comment"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_comment_content"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_comment_end_eof"
     },
     {
       "type": "SYMBOL",

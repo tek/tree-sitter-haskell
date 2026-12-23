@@ -4,7 +4,10 @@
   (quoter) @injection.language
   (quasiquote_body) @injection.content)
 
-((comment) @injection.content
+((comment (content) @injection.content)
+  (#set! injection.language "comment"))
+
+((haddock (content) @injection.content)
   (#set! injection.language "comment"))
 
 ; -----------------------------------------------------------------------------

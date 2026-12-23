@@ -96,12 +96,19 @@ module.exports = {
     $._phantom_arrow,
     $._phantom_bar,
     $._phantom_deriving,
+    $._phantom_haddock_herald,
 
-    // Detect and emit text nodes for comments and CPP.
+    // Comments are detected in the scanner, but parsing is delegated to the grammar as much as possible, in order to
+    // keep the braces and the Haddock herald separate from the body of the comment, which is contained in the
+    // `content` node.
+    $._cond_comment,
+    $._comment_content,
+    // Zero-width end of an unterminated block comment at the end of the file, to avoid a `MISSING` node.
+    $._comment_end_eof,
+
+    // Detect and emit text nodes for CPP and pragmas.
     // In particular, #else branches of CPP conditionals a fully contained in the resulting node, since their nonlinear
     // nature means they cannot be parsed.
-    $.comment,
-    $.haddock,
     $.cpp,
     $.pragma,
 

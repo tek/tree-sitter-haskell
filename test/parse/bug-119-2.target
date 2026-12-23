@@ -7,7 +7,7 @@
           (integer [0, 4] - [0, 5]))))
     (signature [1, 0] - [1, 14]
       name: (variable [1, 0] - [1, 1])
-      type: (context [1, 4] - [1, 14]
+      type: (context [1, 5] - [1, 14]
         context: (parens [1, 5] - [1, 11]
           (apply [1, 6] - [1, 10]
             constructor: (name [1, 6] - [1, 8])

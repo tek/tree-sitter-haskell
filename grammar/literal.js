@@ -45,7 +45,7 @@ module.exports = {
       seq(
         '"""',
         repeat(multiline_string_char),
-        '"""'
+        '"""',
       ),
     ),
   ),
