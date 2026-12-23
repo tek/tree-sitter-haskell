@@ -440,7 +440,7 @@ WRAP
   ${compileQuiet}
   files=$(${collectFiles} tsh-test-ghc/compiler)
   echo -en '\e[35m>>>\e[m \e[34mMemory\e[m: '
-  ${time} -f '%Mk rss | %c invol | %w vol' ${parseQuiet} $files
+  ${time} -f '%Mk rss | %c invol | %w vol' ${parseQuiet} $=files
   '';
 
   report-quick = script "tree-sitter-haskell-report-quick" ''
